@@ -19,6 +19,7 @@
 #include "ip.h"
 #include "udp.h"
 #include "tcp.h"
+#include "netdev.h"
 
 
 static void dispatch_packet(pkt_buf_t *pkt_buf)
@@ -35,7 +36,7 @@ static void dispatch_packet(pkt_buf_t *pkt_buf)
 
 	switch (phdr.proto) {
 	case ICMP:
-		icmp_input(pkt_buf, ntohl(phdr.src_addr), netdev_ip);
+		icmp_input(pkt_buf, ntohl(phdr.src_addr), netdev_ip());
 		break;
 	case UDP:
 		udp_input(pkt_buf);
@@ -72,7 +73,6 @@ int stack_poll()
 
 	if (netdev_recv(&pkt_buf) < 0)
 		return -1;
-
 
 	dispatch_packet(&pkt_buf);
 

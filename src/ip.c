@@ -109,7 +109,7 @@ uint16_t checksum(uint8_t *buf, uint8_t *phdr, int buf_len, int phdr_len)
 	return (uint16_t)~checksum;
 }
 
-int ip_validate(pkt_buf_t *pkt_buf, uint32_t stack_ip)
+int ip_validate(pkt_buf_t *pkt_buf)
 {
 	if (pkt_buf->total_len_bytes < 20) {
 		fprintf(stderr, "Read < 20 bytes\n");
@@ -164,7 +164,7 @@ int ip_validate(pkt_buf_t *pkt_buf, uint32_t stack_ip)
 	uint32_t dest_ip;
 	memcpy(&dest_ip, &pkt_buf->payload[DEST_IP_OFFSET], sizeof(dest_ip));
 	dest_ip = ntohl(dest_ip);
-	if (dest_ip != stack_ip) {
+	if (dest_ip != netdev_ip()) {
 		fprintf(stderr, "Dest IP does not match stack ip\n");
 		return -1;
 	}
@@ -186,9 +186,9 @@ int ip_validate(pkt_buf_t *pkt_buf, uint32_t stack_ip)
 	return 0;
 }
 
-int ip_input(pkt_buf_t *pkt_buf, phdr_t *phdr_out, uint32_t stack_ip)
+int ip_input(pkt_buf_t *pkt_buf, phdr_t *phdr_out)
 {
-	if (ip_validate(pkt_buf, stack_ip) < 0)
+	if (ip_validate(pkt_buf) < 0)
 		return -1;
 
 	uint8_t version_ihl = pkt_buf->payload[VERSION_IHL_OFFSET];
@@ -213,13 +213,13 @@ int ip_input(pkt_buf_t *pkt_buf, phdr_t *phdr_out, uint32_t stack_ip)
 }
 
 void ip_output(pkt_buf_t *pkt_buf, protocol_t protocol,
-	       uint32_t src_ip, uint32_t dest_ip)
+	       uint32_t dest_ip)
 {
 	// TODO:
 	// - Maybe have this pass in a struct for header vals
 	// - Maybe allow options, cant use a fixed offset of 20 as seen below
 	pkt_buf_grow(pkt_buf, 20);
-	src_ip = htonl(src_ip);
+	uint32_t src_ip = htonl(netdev_ip());
 	dest_ip = htonl(dest_ip);
 
 	memcpy(&pkt_buf->payload[SRC_IP_OFFSET], &src_ip, sizeof(src_ip));
