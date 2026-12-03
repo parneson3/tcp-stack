@@ -27,7 +27,8 @@ typedef struct __attribute__((packed)) {
 	uint16_t dest_port;
 	uint32_t seq_num;
 	uint32_t ack_num;
-	uint8_t data_offset; // Data offset + reserved (reserved for future use in RFC9293)
+	uint8_t data_offset; // Data offset + reserved (reserved for future use
+			     // in RFC9293)
 	uint8_t ctrl_flags;
 	uint16_t window;
 	uint16_t checksum;
@@ -80,7 +81,8 @@ void tcp_close();
 void tcp_abort();
 void tcp_status();
 
-void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg, pkt_buf_t *pkt_buf);
+void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg,
+		  pkt_buf_t *pkt_buf);
 
 int tcp_input(pkt_buf_t *pkt_buf, nic_t *nic, phdr_t *phdr);
 int tcp_output(nic_t *nic, pkt_buf_t *pkt_buf, uint32_t dest_ip);

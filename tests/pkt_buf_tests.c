@@ -3,7 +3,8 @@
 
 #include "pkt_buf.h"
 
-int main() {
+int main()
+{
 	uint8_t data[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 	int len = 10;
 	pkt_buf_t pkt = {data, data, len};

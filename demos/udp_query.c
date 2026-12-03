@@ -24,14 +24,15 @@
 // 00000001 00000000 (only set the RD bit)
 // QD Count 01
 // AN Count 00
-// NS Count 00 
-// AR Count 00 
+// NS Count 00
+// AR Count 00
 //
 typedef struct {
 	uint16_t id;
 } dns_ctx_t;
 
-uint8_t *skip_question(uint8_t *data) {
+uint8_t *skip_question(uint8_t *data)
+{
 	/* Skip the question segment of the DNS response. */
 	data += QUERIES_OFFSET;
 	while (*data++)
@@ -39,24 +40,26 @@ uint8_t *skip_question(uint8_t *data) {
 	return data + 4;
 }
 
-
-void callback(uint8_t *data, int data_len, void *context) {
+void callback(uint8_t *data, int data_len, void *context)
+{
 	uint16_t num_answers;
 	memcpy(&num_answers, &data[NUM_ANSWERS_OFFSET], sizeof(num_answers));
 	num_answers = ntohs(num_answers);
 	data = skip_question(data);
 
-	dns_ctx_t c = *((dns_ctx_t *) context);
+	dns_ctx_t c = *((dns_ctx_t *)context);
 	printf("%d\n", c.id);
 	for (size_t i = 0; i < num_answers; i++) {
 		int offset = ADDRESS_OFFSET + 16 * i;
-		printf("\t%d.%d.%d.%d\n", data[offset], data[offset + 1], data[offset + 2], data[offset + 3]);
+		printf("\t%d.%d.%d.%d\n", data[offset], data[offset + 1],
+		       data[offset + 2], data[offset + 3]);
 	}
 
 	exit(0);
 }
 
-int parse_string(char *str, uint8_t *qname) {
+int parse_string(char *str, uint8_t *qname)
+{
 	int start = 0;
 	char *token = strtok(str, ".");
 	while (token) {
@@ -70,8 +73,8 @@ int parse_string(char *str, uint8_t *qname) {
 	return start + 1;
 }
 
-
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[])
+{
 	if (argc < 2) {
 		printf("Usage: dns-query <domain_name>\n");
 		return -1;

@@ -2,7 +2,8 @@
 
 #include <stack.h>
 
-int main() {
+int main()
+{
 	nic_t stack;
 	stack_init(&stack, "tun0", 0x0a000002);
 
