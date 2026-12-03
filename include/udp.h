@@ -4,7 +4,6 @@
 #include <stdint.h>
 
 #include "pkt_buf.h"
-#include "nic.h"
 #include <stddef.h>
 #include "ip.h"
 
@@ -20,7 +19,7 @@ typedef struct {
 
 void udp_bind(uint16_t dest_port, udp_callback_t callback, void *context);
 void udp_input(pkt_buf_t *pkt_buf);
-void udp_send(nic_t *nic, uint16_t dest_port, uint32_t dest_ip,
+void udp_send(uint16_t dest_port, uint32_t dest_ip,
 	      const uint8_t *data, size_t data_len);
 
 uint16_t udp_checksum(udp_socket_t *socket);

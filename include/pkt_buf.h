@@ -15,6 +15,9 @@
  * allocated on the heap to retransmit
  * TODO: Create a pool allocator
  */
+
+#define PKT_BUF_MAX 2048
+
 typedef struct pkt_buf {
 	uint8_t *buf_start; // Starting addr of the buffer
 	uint8_t *payload;

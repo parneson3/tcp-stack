@@ -5,7 +5,7 @@
 
 #include "ip.h"
 #include "pkt_buf.h"
-#include "nic.h"
+#include "netdev.h"
 
 #define VERSION_IHL_OFFSET 0
 #define TOTAL_LENGTH_OFFSET 2
@@ -212,7 +212,7 @@ int ip_input(pkt_buf_t *pkt_buf, phdr_t *phdr_out, uint32_t stack_ip)
 	return 0;
 }
 
-void ip_output(nic_t *nic, pkt_buf_t *pkt_buf, protocol_t protocol,
+void ip_output(pkt_buf_t *pkt_buf, protocol_t protocol,
 	       uint32_t src_ip, uint32_t dest_ip)
 {
 	// TODO:
@@ -238,5 +238,5 @@ void ip_output(nic_t *nic, pkt_buf_t *pkt_buf, protocol_t protocol,
 	checksum = htons(checksum);
 	memcpy(&pkt_buf->payload[CHECKSUM_OFFSET], &checksum, sizeof(checksum));
 
-	nic_send(nic, pkt_buf);
+	netdev_send(pkt_buf);
 }

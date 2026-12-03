@@ -61,7 +61,7 @@ void udp_input(pkt_buf_t *pkt_buf)
 			 socket->context);
 }
 
-void udp_send(nic_t *nic, uint16_t dest_port, uint32_t dest_ip,
+void udp_send(uint16_t dest_port, uint32_t dest_ip,
 	      const uint8_t *data, size_t data_len)
 {
 	if (dest_port >= MAX_UDP_REGISTRY_LENGTH)
@@ -91,5 +91,5 @@ void udp_send(nic_t *nic, uint16_t dest_port, uint32_t dest_ip,
 	// memcpy(&pkt_buf.payload[CHECKSUM_OFFSET], &checksum,
 	// sizeof(checksum));
 
-	ip_output(nic, &pkt_buf, UDP, nic->ip_addr, dest_ip);
+	ip_output(&pkt_buf, UDP, dest_ip);
 }

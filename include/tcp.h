@@ -5,7 +5,6 @@
 #include <stdbool.h>
 
 #include "pkt_buf.h"
-#include "nic.h"
 #include "ip.h"
 
 typedef enum {
@@ -81,10 +80,10 @@ void tcp_close();
 void tcp_abort();
 void tcp_status();
 
-void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg,
+void handle_state(tcb_t *tcb, tcp_header_t *seg,
 		  pkt_buf_t *pkt_buf);
 
-int tcp_input(pkt_buf_t *pkt_buf, nic_t *nic, phdr_t *phdr);
-int tcp_output(nic_t *nic, pkt_buf_t *pkt_buf, uint32_t dest_ip);
+int tcp_input(pkt_buf_t *pkt_buf, phdr_t *phdr);
+int tcp_output(pkt_buf_t *pkt_buf, uint32_t dest_ip);
 
 #endif

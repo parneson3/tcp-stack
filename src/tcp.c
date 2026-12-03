@@ -7,7 +7,7 @@
 
 #include "ip.h"
 #include "tcp.h"
-#include "nic.h"
+#include "netdev.h"
 #include "pkt_buf.h"
 
 // TCP Header offsets
@@ -45,7 +45,7 @@ uint32_t generate_isn()
 	return ((uint32_t)rand() << 16) ^ (uint32_t)rand();
 }
 
-void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg, pkt_buf_t *pkt_buf)
+void handle_state(tcb_t *tcb, tcp_header_t *seg, pkt_buf_t *pkt_buf)
 {
 	uint8_t ctrl_bits = seg->ctrl_flags;
 	switch (tcb->state) {
@@ -54,13 +54,13 @@ void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg, pkt_buf_t *pkt_buf)
 			// <SEQ=SEG.ACK><CTL=RST>
 			seg->seq_num = tcb->seg_ack;
 			seg->ctrl_flags |= RST;
-			tcp_output(nic, pkt_buf, 0x0a000001);
+			tcp_output(pkt_buf, 0x0a000001);
 		} else {
 			// <SEQ=0><ACK=SEG>SEQ + SEG.LEN><CTL=RST,ACK>
 			seg->seq_num = 0;
 			seg->ack_num = tcb->seg_seq + tcb->seg_len;
 			seg->ctrl_flags |= (RST | ACK);
-			tcp_output(nic, pkt_buf, 0x0a000001);
+			tcp_output(pkt_buf, 0x0a000001);
 		}
 		return;
 	case (LISTEN):
@@ -75,7 +75,7 @@ void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg, pkt_buf_t *pkt_buf)
 			// formatted: <SEQ=SEG.ACK><CTL=RST>
 			seg->seq_num = tcb->seg_ack;
 			seg->ctrl_flags |= RST;
-			tcp_output(nic, pkt_buf, 0x0a000001);
+			tcp_output(pkt_buf, 0x0a000001);
 			return;
 		}
 
@@ -97,7 +97,7 @@ void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg, pkt_buf_t *pkt_buf)
 			seg->ack_num = tcb->rcv_nxt;
 			seg->ctrl_flags |= (SYN | ACK);
 
-			tcp_output(nic, pkt_buf, 0x0a000001);
+			tcp_output(pkt_buf, 0x0a000001);
 
 			// Set SND.NXT to ISS+1 and SND.UNA to ISS. Update
 			// connection state to SYN-RECEIVED
@@ -118,7 +118,7 @@ void handle_state(nic_t *nic, tcb_t *tcb, tcp_header_t *seg, pkt_buf_t *pkt_buf)
 				// <SEQ=SEG.ACK><CTL=RST>
 				seg->seq_num = seg->ack_num;
 				seg->ctrl_flags |= RST;
-				tcp_output(nic, pkt_buf, 0x0a000001);
+				tcp_output(pkt_buf, 0x0a000001);
 
 				// discard segment and return
 				return;
@@ -172,7 +172,7 @@ void tcp_open(uint16_t remote_port, uint32_t remote_ip, bool is_active)
 	}
 }
 
-int tcp_input(pkt_buf_t *pkt_buf, nic_t *nic, phdr_t *phdr)
+int tcp_input(pkt_buf_t *pkt_buf, phdr_t *phdr)
 {
 	// pkt_buf_shrink(pkt_buf, 20);
 	tcp_header_t *seg = (tcp_header_t *)(pkt_buf->payload);
@@ -184,12 +184,12 @@ int tcp_input(pkt_buf_t *pkt_buf, nic_t *nic, phdr_t *phdr)
 
 	tcb_t *tcb = tcb_table[dest_port];
 	tcb->phdr = phdr;
-	handle_state(nic, tcb, seg, pkt_buf);
+	handle_state(tcb, seg, pkt_buf);
 
 	return 0;
 }
 
-int tcp_output(nic_t *nic, pkt_buf_t *pkt_buf, uint32_t dest_ip)
+int tcp_output(pkt_buf_t *pkt_buf, uint32_t dest_ip)
 {
 	tcp_header_t *seg = (tcp_header_t *)(pkt_buf->payload);
 	phdr_t *phdr = tcb_table[ntohs(seg->dest_port)]->phdr;
@@ -200,6 +200,6 @@ int tcp_output(nic_t *nic, pkt_buf_t *pkt_buf, uint32_t dest_ip)
 	uint16_t checksum_new = checksum(pkt_buf->payload, (uint8_t *)phdr,
 					 ntohs(phdr->length), 12);
 	seg->checksum = checksum_new;
-	ip_output(nic, pkt_buf, TCP, nic->ip_addr, dest_ip);
+	ip_output(pkt_buf, TCP, dest_ip);
 	return 0;
 }

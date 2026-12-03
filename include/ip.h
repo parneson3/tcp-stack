@@ -4,9 +4,6 @@
 #include <stdint.h>
 
 #include "pkt_buf.h"
-#include "nic.h"
-
-#define BUF_LEN 2048
 
 typedef enum { ICMP = 1, TCP = 6, UDP = 17 } protocol_t;
 
@@ -23,7 +20,7 @@ typedef struct __attribute__((__packed__)) {
 /* Populate the fields of the pkt_buf_t struct. */
 int ip_validate(pkt_buf_t *pkt_buf, uint32_t stack_ip);
 int ip_input(pkt_buf_t *pkt_buf, phdr_t *phdr_out, uint32_t stack_ip);
-void ip_output(nic_t *nic, pkt_buf_t *pkt_buf, protocol_t protocol,
+void ip_output(pkt_buf_t *pkt_buf, protocol_t protocol,
 	       uint32_t src_ip, uint32_t dest_ip);
 
 uint16_t compute_checksum(pkt_buf_t *pkt_buf, int length);
