@@ -75,7 +75,7 @@ static void dispatch_packet(nic_t *nic, pkt_buf_t *pkt_buf) {
 			icmp_input(pkt_buf, ntohl(phdr.src_addr), nic->ip_addr, nic);
 			break;
 		case UDP:
-			udp_input(pkt_buf, nic);
+			udp_input(pkt_buf);
 			break;
 		case TCP:
 			tcp_input(pkt_buf, nic, &phdr);

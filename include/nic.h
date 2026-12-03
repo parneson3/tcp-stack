@@ -2,6 +2,7 @@
 #define NIC_H
 
 #include <stdint.h>
+#include <sys/types.h>
 
 #include "pkt_buf.h"
 
@@ -11,7 +12,7 @@ typedef struct {
 	uint32_t ip_addr;
 } nic_t;
 
-int nic_recv(nic_t *nic, pkt_buf_t *pkt_buf);
-int nic_send(nic_t *nic, pkt_buf_t *pkt_buf);
+ssize_t nic_recv(const nic_t *nic, pkt_buf_t *pkt_buf);
+ssize_t nic_send(const nic_t *nic, const pkt_buf_t *pkt_buf);
 
 #endif

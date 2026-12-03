@@ -82,7 +82,7 @@ uint16_t compute_checksum(pkt_buf_t *pkt_buf, int length) {
 	return (uint16_t) ~checksum;
 }
 
-uint16_t checksum(uint16_t *buf, uint16_t *phdr, int buf_len, int phdr_len) {
+uint16_t checksum(uint8_t *buf, uint8_t *phdr, int buf_len, int phdr_len) {
 	// New checksum method. This works with the pkt_buf payload and the phdr struct
 	uint32_t checksum;
 	uint32_t buf_checksum = 0;
@@ -90,12 +90,13 @@ uint16_t checksum(uint16_t *buf, uint16_t *phdr, int buf_len, int phdr_len) {
 	int i;
 
 	for (i = 0; i < buf_len / 2; i++)
-		buf_checksum += *(buf + i);
+		buf_checksum += (*(buf + i) << 8) | *(buf + i + 1);
 	if (buf_len % 2 != 0)
 		buf_checksum += *((uint8_t *) (buf + i));
 	for (i = 0; i < phdr_len / 2; i++) {
-		printf("%04x\n", *(phdr + i));
-		phdr_checksum += *(phdr + i);
+		uint16_t word = (*(phdr + i) << 8) | *(phdr + i + 1);
+		printf("%04x\n", word);
+		phdr_checksum += word;
 	}
 	printf("buf: %x\n", buf_checksum);
 	printf("phdr: %x\n", phdr_checksum);
@@ -126,7 +127,7 @@ int ip_validate(pkt_buf_t *pkt_buf, uint32_t stack_ip) {
 		fprintf(stderr, "Total length < ihl\n");
 		return -1;
 	}
-	if (total_length_bytes < 20 || total_length_bytes > 65535) {
+	if (total_length_bytes < 20) {
 		printf("Total Length: %d\n", total_length_bytes);
 		fprintf(stderr, "Total length out of range [20, 65,535]: %d bytes\n", total_length_bytes);
 		return -1;

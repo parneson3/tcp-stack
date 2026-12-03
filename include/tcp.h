@@ -41,26 +41,26 @@ typedef struct {
 	uint32_t remote_ip;
 
 	// send seq vars
-	int snd_una;
-	int snd_nxt;
-	int snd_wnd;
-	int snd_up;
-	int snd_wl1;
-	int snd_wl2;
-	int iss;
+	unsigned int snd_una;
+	unsigned int snd_nxt;
+	unsigned int snd_wnd;
+	unsigned int snd_up;
+	unsigned int snd_wl1;
+	unsigned int snd_wl2;
+	unsigned int iss;
 
 	// receive seq vars
-	int rcv_nxt;
-	int rcv_wnd;
-	int rcv_up;
-	int irs;
+	unsigned int rcv_nxt;
+	unsigned int rcv_wnd;
+	unsigned int rcv_up;
+	unsigned int irs;
 
 	// current segment vars
-	int seg_seq;
-	int seg_ack;
-	int seg_len;
-	int seg_wnd;
-	int seg_up;
+	unsigned int seg_seq;
+	unsigned int seg_ack;
+	unsigned int seg_len;
+	unsigned int seg_wnd;
+	unsigned int seg_up;
 
 	phdr_t *phdr;
 

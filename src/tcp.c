@@ -177,6 +177,8 @@ int tcp_input(pkt_buf_t *pkt_buf, nic_t *nic, phdr_t* phdr) {
 	tcb_t *tcb = tcb_table[dest_port];
 	tcb->phdr = phdr;
 	handle_state(nic, tcb, seg, pkt_buf);
+
+	return 0;
 }
 
 int tcp_output(nic_t *nic, pkt_buf_t *pkt_buf, uint32_t dest_ip) {
@@ -186,7 +188,7 @@ int tcp_output(nic_t *nic, pkt_buf_t *pkt_buf, uint32_t dest_ip) {
 	seg->dest_port = seg->src_port;
 	seg->src_port = tmp;
 	seg->checksum = 0;
-	uint16_t checksum_new = checksum((uint16_t *) pkt_buf->payload, (uint16_t *) phdr, ntohs(phdr->length), 12);
+	uint16_t checksum_new = checksum(pkt_buf->payload, (uint8_t *) phdr, ntohs(phdr->length), 12);
 	seg->checksum = checksum_new;
 	ip_output(nic, pkt_buf, TCP, nic->ip_addr, dest_ip);
 	return 0;
